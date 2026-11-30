@@ -1,1 +1,0 @@
-﻿backup database MyDatabase to disk = 'C:\downloads\MyDatabase.bak';
