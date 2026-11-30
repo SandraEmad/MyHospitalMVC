@@ -1,0 +1,213 @@
+﻿@model MyHospitalMVC.Models.DoctorPanelViewModel
+@using MyHospitalMVC.Models
+@{
+
+    string greeting = DateTime.Now.Hour < 12 ? "Good morning"
+                   : DateTime.Now.Hour < 17 ? "Good afternoon"
+                   : "Good evening";
+}
+
+<!-- Page Header -->
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+    <div>
+        <h1 class="h3 mb-1 font-weight-bold text-primary">@greeting, Dr. @Model.Doctor.Name 👋</h1>
+        <p class="text-muted mb-0">Here are your active bookings for today.</p>
+    </div>
+    <div>
+        <span class="badge badge-light border p-2 mr-1"><i class="far fa-calendar mr-1"></i> @DateTime.Now.ToString("dddd, dd MMM yyyy")</span>
+        <span class="badge badge-light border p-2"><i class="far fa-clock mr-1"></i> @DateTime.Now.ToString("hh:mm tt")</span>
+    </div>
+</div>
+
+<!-- TempData Alerts -->
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle mr-2"></i>@TempData["Success"]
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle mr-2"></i>@TempData["Error"]
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+}
+<!-- Stats -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card stat-card" style="border-left-color:#4e73df">
+            <div class="ic" style="background:#eef2ff;color:#4e73df"><i class="fas fa-user-check"></i></div>
+            <div><div class="h4 mb-0 font-weight-bold">@Model.ActiveCount</div><div class="text-muted small">Active Bookings</div></div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card stat-card" style="border-left-color:#36b9cc">
+            <div class="ic" style="background:#e6f7f9;color:#36b9cc"><i class="fas fa-stethoscope"></i></div>
+            <div><div class="h4 mb-0 font-weight-bold">@Model.InConsultCount</div><div class="text-muted small">In Consultation</div></div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card stat-card" style="border-left-color:#1cc88a">
+            <div class="ic" style="background:#e6faf2;color:#1cc88a"><i class="fas fa-file-prescription"></i></div>
+            <div><div class="h4 mb-0 font-weight-bold">@Model.PrescriptionsToday</div><div class="text-muted small">Prescriptions Today</div></div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card stat-card" style="border-left-color:#858796">
+            <div class="ic" style="background:#f2f3f7;color:#858796"><i class="fas fa-check-circle"></i></div>
+            <div><div class="h4 mb-0 font-weight-bold">@Model.CompletedToday</div><div class="text-muted small">Completed Today</div></div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Active bookings table -->
+ 
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-clipboard-list mr-2"></i>Active Bookings (Booked &amp; In Consult)</span>
+                <span class="badge badge-light">Ordered by visit time</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="p-3">
+                    <div class="form-inline">
+                        <input type="date" id="appointmentDate" class="form-control form-control-sm mr-2"
+                               value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <button type="button" id="btnFilter" class="btn btn-sm btn-primary">
+                            <i class="fas fa-filter mr-1"></i>Filter
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <table class="table align-middle mb-0">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Visit Time</th>
+                                    <th>Code</th>
+                                    <th>Patient</th>
+                                    <th>Age</th>
+                                    <th>Phone</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointmentsBody">
+                                @Html.Partial("_AppointmentRows", Model.TodayAppointments)
+                            </tbody>
+                        </table>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="col-lg-4 mb-4">
+        <div class="card mb-4">
+            <div class="card-header bg-dark text-white"><i class="fas fa-hourglass-half mr-2"></i> Today's Schedule</div>
+            <div class="card-body">
+
+                @if (!Model.TodayAppointments.Any())
+                {
+                    <div class="text-center text-muted py-3">
+                        <i class="far fa-moon mr-1"></i> Nothing booked today yet.
+                    </div>
+                }
+                else
+                {
+                    <ul class="tl">
+                        @foreach (var a in Model.TodayAppointments)
+                        {
+                            string dot = a.Status == AppointmentStatus.Completed ? "bg-success"
+                                       : a.Status == AppointmentStatus.Cancelled ? "bg-danger"
+                                       : a.Status == AppointmentStatus.NoShow ? "bg-secondary"
+                                       : a.Patient.StatusValue == PatientStatus.WaitingForExam ? "bg-info"
+                                       : "bg-primary";
+                            <li>
+                                <span class="t">@a.AppointmentDate.ToString("HH:mm")</span>
+                                <span class="dot @dot"></span>
+                                @if (a.Status == AppointmentStatus.Completed)
+                                {
+                                    <span class="text-muted"><s>@a.Patient.Name</s> &mdash; Done</span>
+                                }
+                                else if (a.Status == AppointmentStatus.Cancelled)
+                                {
+                                    <span class="text-muted">@a.Patient.Name &mdash; Cancelled</span>
+                                }
+                                else if (a.Status == AppointmentStatus.NoShow)
+                                {
+                                    <span class="text-muted">@a.Patient.Name &mdash; No-show</span>
+                                }
+                                else if (a.Patient.StatusValue == PatientStatus.WaitingForConsult)
+                                {
+                                    <span class="font-weight-bold">@a.Patient.Name &mdash; In Consultation</span>
+                                }
+                                else
+                                {
+                                    <span>@a.Patient.Name</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+
+            </div>
+        </div>
+
+        <!-- Shift card -->
+        @if (Model.Schedule != null)
+        {
+            <div class="card border-0 shadow-sm" style="border-radius:.6rem">
+                <div class="card-body d-flex align-items-center">
+                    <i class="fas fa-calendar-day fa-2x text-primary mr-3"></i>
+                    <div>
+                        <div class="font-weight-bold">@Model.Schedule.WeekDay</div>
+                        <div class="text-muted small">@Model.Schedule.StartTime &ndash; @Model.Schedule.EndTime</div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+@section scripts {
+    <script>
+    $('#btnFilter').click(function () {
+        $.get('@Url.Action("ChangAppointmentDate")', { date: $('#appointmentDate').val() },
+            function (html) { $('#appointmentsBody').html(html); });
+    });
+        $(document).on('click', '.js-complete', function () {
+    var id = $(this).data('id');
+    var name = $(this).data('name');
+
+    Swal.fire({
+        title: 'Complete visit for ' + name + '?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, complete'
+    }).then(function (result) {
+        if (!result.isConfirmed) return;
+
+        $.post('@Url.Action("Complete", "DoctorPanel")', {
+            id: id,
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val()
+        }).done(function (data) {
+            if (data.success) {
+                toastr.success(data.message);
+                window.open('@Url.Action("Print", "DoctorPanel")/' + data.prescriptionId, '_blank');
+                $('#btnFilter').click();
+            } else {
+                toastr.error(data.message);
+            }
+        }).fail(function () {
+            toastr.error('Something went wrong.');
+        });
+    });
+});
+    </script>
+}
+}

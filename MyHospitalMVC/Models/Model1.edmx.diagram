@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="2e19880bcaab4ec69788db17092f9d0f" Name="Diagram1" ZoomLevel="86">
+        <EntityTypeShape EntityType="MyHospitalDbModel.Doctor" Width="1.5" PointX="2.875" PointY="0.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="MyHospitalDbModel.Patient" Width="1.5" PointX="2.5" PointY="4.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="MyHospitalDbModel.Prescription" Width="1.5" PointX="4.5" PointY="0.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="MyHospitalDbModel.Specialization" Width="1.5" PointX="0.625" PointY="3.25" IsExpanded="true" />
+        <AssociationConnector Association="MyHospitalDbModel.FK_Doctors_Specialization" ManuallyRouted="false" />
+        <AssociationConnector Association="MyHospitalDbModel.FK_Prescriptions_Doctors" ManuallyRouted="false" />
+        <AssociationConnector Association="MyHospitalDbModel.FK_Patients_Specialization" ManuallyRouted="false" />
+        <AssociationConnector Association="MyHospitalDbModel.FK_Prescriptions_Patients" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="MyHospitalDbModel.C__MigrationHistory" Width="1.5" PointX="9.75" PointY="1" />
+        <EntityTypeShape EntityType="MyHospitalDbModel.AspNetRole" Width="1.5" PointX="8.25" PointY="4.5" />
+        <EntityTypeShape EntityType="MyHospitalDbModel.AspNetUserClaim" Width="1.5" PointX="8.125" PointY="1.625" />
+        <EntityTypeShape EntityType="MyHospitalDbModel.AspNetUserLogin" Width="1.5" PointX="10" PointY="3.625" />
+        <EntityTypeShape EntityType="MyHospitalDbModel.AspNetUser" Width="1.5" PointX="6.5" PointY="5.25" />
+        <AssociationConnector Association="MyHospitalDbModel.FK_dbo_AspNetUserClaims_dbo_AspNetUsers_UserId" />
+        <AssociationConnector Association="MyHospitalDbModel.FK_dbo_AspNetUserLogins_dbo_AspNetUsers_UserId" />
+        <AssociationConnector Association="MyHospitalDbModel.FK_Doctors_AspNetUsers" />
+        <AssociationConnector Association="MyHospitalDbModel.FK_Patients_AspNetUsers" />
+        <AssociationConnector Association="MyHospitalDbModel.AspNetUserRoles" />
+        <EntityTypeShape EntityType="MyHospitalDbModel.Appointment" Width="1.5" PointX="6.375" PointY="2" />
+        <EntityTypeShape EntityType="MyHospitalDbModel.DoctorSchedule" Width="1.5" PointX="0.75" PointY="0.5" />
+        <AssociationConnector Association="MyHospitalDbModel.FK_Appointments_Doctors" />
+        <AssociationConnector Association="MyHospitalDbModel.FK_Appointments_Patients" />
+        <AssociationConnector Association="MyHospitalDbModel.FK_Prescriptions_Appointments" />
+        <AssociationConnector Association="MyHospitalDbModel.FK_DoctorSchedules_Doctors" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

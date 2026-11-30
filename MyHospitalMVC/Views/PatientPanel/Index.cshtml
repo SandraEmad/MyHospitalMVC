@@ -1,0 +1,146 @@
+﻿@using MyHospitalMVC.Models
+@{
+    ViewBag.Title = "My Analysis";
+    Layout = "~/Views/Shared/_PatientLayout.cshtml";
+
+    int total = (int)ViewBag.TotalVisits;
+    int completed = (int)ViewBag.Completed;
+    int prescriptions = (int)ViewBag.Prescriptions;
+    int? adherence = (int?)ViewBag.Adherence;
+    Appointment next = ViewBag.Next as Appointment;
+    Appointment last = ViewBag.Last as Appointment;
+}
+
+<!-- Page Header -->
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+    <div>
+        <h1 class="h3 mb-1 font-weight-bold text-success"><i class="fas fa-chart-pie mr-2"></i>My Analysis</h1>
+        <p class="text-muted mb-0">A summary of your visits and prescriptions.</p>
+    </div>
+    <div>
+        <a href="@Url.Action("MyAppointments", "PatientPanel")" class="btn btn-dark">
+            <i class="fas fa-calendar-check mr-1"></i> My Appointments
+        </a>
+    </div>
+</div>
+
+@if (total == 0)
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center text-muted py-5">
+            <i class="fas fa-chart-pie fa-3x mb-3 d-block"></i>
+            <h5 class="font-weight-bold">Nothing to analyze yet</h5>
+            <p class="mb-3">Your charts will appear here after your first booking.</p>
+            <a href="@Url.Action("BookMine", "Patients")" class="btn btn-success btn-sm">
+                <i class="fas fa-calendar-plus mr-1"></i> Book an exam
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <!-- KPIs -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card stat-card" style="border-left-color:#4e73df">
+                <div class="ic" style="background:#eef2ff;color:#4e73df"><i class="fas fa-calendar-check"></i></div>
+                <div><div class="h4 mb-0 font-weight-bold">@total</div><div class="text-muted small">Total Visits</div></div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card stat-card" style="border-left-color:#1cc88a">
+                <div class="ic" style="background:#e6faf2;color:#1cc88a"><i class="fas fa-check-circle"></i></div>
+                <div><div class="h4 mb-0 font-weight-bold">@completed</div><div class="text-muted small">Completed</div></div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card stat-card" style="border-left-color:#36b9cc">
+                <div class="ic" style="background:#e6f7f9;color:#36b9cc"><i class="fas fa-file-prescription"></i></div>
+                <div><div class="h4 mb-0 font-weight-bold">@prescriptions</div><div class="text-muted small">Prescriptions</div></div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card stat-card" style="border-left-color:#f6c23e">
+                <div class="ic" style="background:#fff8e6;color:#f6c23e"><i class="fas fa-user-check"></i></div>
+                <div>
+                    <div class="h4 mb-0 font-weight-bold">@(adherence.HasValue ? adherence.Value + "%" : "—")</div>
+                    <div class="text-muted small">Attendance Rate</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Next / Last visit -->
+    <div class="row mb-4">
+        <div class="col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center">
+                    <i class="fas fa-calendar-day fa-2x text-primary mr-3"></i>
+                    <div>
+                        <div class="text-muted small text-uppercase font-weight-bold">Next visit</div>
+                        @if (next != null)
+                        {
+                            <div class="font-weight-bold">@next.AppointmentDate.ToString("dddd, dd MMM yyyy") &middot; Queue #@next.QueueNumber</div>
+                            <div class="text-muted small">Dr. @next.Doctor.Name</div>
+                        }
+                        else
+                        {
+                            <div class="text-muted">
+                                No upcoming booking.
+                                <a href="@Url.Action("BookMine", "Patients")">Book one</a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center">
+                    <i class="fas fa-history fa-2x text-success mr-3"></i>
+                    <div>
+                        <div class="text-muted small text-uppercase font-weight-bold">Last visit</div>
+                        @if (last != null)
+                        {
+                            int daysAgo = (int)(DateTime.Today - last.AppointmentDate.Date).TotalDays;
+                            <div class="font-weight-bold">@last.AppointmentDate.ToString("dddd, dd MMM yyyy")</div>
+                            <div class="text-muted small">Dr. @last.Doctor.Name &middot; @(daysAgo == 0 ? "today" : daysAgo + " day" + (daysAgo == 1 ? "" : "s") + " ago")</div>
+                        }
+                        else
+                        {
+                            <div class="text-muted">No completed visits yet.</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row">
+        <div class="col-xl-6 mb-4">
+            <div class="card shadow border-0 h-100">
+                <div class="card-header bg-dark text-white"><i class="fas fa-chart-pie mr-2"></i>Appointments by status</div>
+                <div class="card-body text-center">
+                    <img src="@Url.Action("ChartStatus", "PatientPanel")" alt="Appointments by status" class="img-fluid" />
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6 mb-4">
+            <div class="card shadow border-0 h-100">
+                <div class="card-header bg-dark text-white"><i class="fas fa-user-md mr-2"></i>Visits per doctor</div>
+                <div class="card-body text-center">
+                    <img src="@Url.Action("ChartDoctors", "PatientPanel")" alt="Visits per doctor" class="img-fluid" />
+                </div>
+            </div>
+        </div>
+        <div class="col-12 mb-4">
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white"><i class="fas fa-chart-line mr-2"></i>Visits &amp; prescriptions over time</div>
+                <div class="card-body text-center">
+                    <img src="@Url.Action("ChartMonthly", "PatientPanel")" alt="Visits and prescriptions per month" class="img-fluid" />
+                </div>
+            </div>
+        </div>
+    </div>
+}

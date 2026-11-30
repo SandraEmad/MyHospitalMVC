@@ -1,0 +1,189 @@
+﻿@using PagedList
+@using PagedList.Mvc
+@using MyHospitalMVC.Helpers
+@model IPagedList<MyHospitalMVC.Models.Doctor>
+@{
+        ViewBag.Title = "Doctors";
+}
+
+@Html.AntiForgeryToken()
+
+<!-- Page Header -->
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+    <div>
+        <h1 class="h3 mb-1 font-weight-bold text-primary">Doctors</h1>
+        <p class="text-muted mb-0">Manage hospital doctors and their specializations.</p>
+    </div>
+    <div>
+        <a href="@Url.Action("ExportDoctors")" class="btn btn-success mr-1" id="ExcelDownloadToast">
+            <i class="fas fa-file-excel mr-1"></i> Export to Excel
+        </a>
+        <a href="@Url.Action("Create")" class="btn btn-primary">
+            <i class="fas fa-user-md mr-1"></i> Add Doctor
+        </a>
+    </div>
+</div>
+
+<!-- TempData Alerts -->
+@if (TempData["Success"] != null)
+{
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="fas fa-check-circle mr-2"></i>@TempData["Success"]
+    <button type="button" class="close" data-dismiss="alert">&times;</button>
+</div>
+}
+@if (TempData["Error"] != null)
+{
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="fas fa-exclamation-triangle mr-2"></i>@TempData["Error"]
+    <button type="button" class="close" data-dismiss="alert">&times;</button>
+</div>
+}
+
+<!-- Table Card -->
+<div class="card shadow border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="thead-dark">
+                    <tr>
+                        <th style="width:70px">Photo</th>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Specialization</th>
+                        <th>Phone</th>
+                        <th class="text-right" style="width:280px">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                                        {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">No doctors found.</td>
+                    </tr>
+                                        }
+                                        else
+                                        {
+                                            foreach (var item in Model)
+                                            {
+                    <tr>
+                        <td>@Html.Image(item.ImagePath, item.Name, "50", "50")</td>
+                        <td class="text-muted">@item.Code</td>
+                        <td class="font-weight-bold">@item.Name</td>
+                        <td>@item.Specialization.Name</td>
+                        <td>@item.Phone</td>
+                        <td class="text-right">
+                            <button type="button" class="btn btn-sm btn-outline-info js-details"
+                                    data-url="@Url.Action("Details", new { id = item.Id })">
+                                <i class="fas fa-eye mr-1"></i>Details
+                            </button>
+                            <a href="@Url.Action("Edit", new { id = item.Id })" class="btn btn-sm btn-outline-primary mr-1">
+                                <i class="fas fa-edit mr-1"></i>Edit
+                            </a>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    data-toggle="modal" data-target="#confirmDeleteModal"
+                                    data-id="@item.Id" data-name="@item.Name">
+                                <i class="fas fa-trash-alt mr-1"></i>Delete
+                            </button>
+                        </td>
+                    </tr>
+                                            }
+                                        }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Pager (Bootstrap 4 styled) -->
+@if (Model.PageCount > 1)
+{
+<div class="d-flex justify-content-center mt-3">
+    @Html.PagedListPager(Model, page => Url.Action("Index", new { page }),
+        new PagedListRenderOptions
+        {
+            UlElementClasses = new[] { "pagination", "mb-0" },
+            LiElementClasses = new[] { "page-item" },
+            //PageClasses = new[] { "page-link" }
+        })
+</div>
+}
+
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" id="detailsBody"></div>
+    </div>
+</div>
+
+<!-- Confirm Delete Modal (Bootstrap 4) -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" role="dialog" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title" id="confirmDeleteLabel"><i class="fas fa-trash-alt mr-2"></i> Delete Doctor</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete doctor <strong id="delItemName"></strong>?
+                <div class="text-muted small mt-2">This action cannot be undone.</div>
+            </div>
+            <div class="modal-footer">
+                <form id="delForm" data-url="@Url.Action("Delete")" class="mb-0">
+                    <input type="hidden" name="id" id="delId" />
+                    <button type="button" class="btn btn-info" data-dismiss="modal">Cancel</button>
+                    <button class="btn btn-danger" type="submit">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        document.querySelectorAll('.js-details').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                fetch(this.dataset.url)
+                    .then(function (r) { return r.text(); })
+                    .then(function (html) {
+                        document.getElementById('detailsBody').innerHTML = html;
+                        $('#detailsModal').modal('show'); /* Bootstrap 4 way - bootstrap.Modal is BS5 only */
+                    })
+                    .catch(function (err) { console.error(err); });
+            });
+        });
+
+        $(function () {
+            var currentRow = null;
+
+            /* Show delete confirmation modal with the clicked doctor's info */
+            $('#confirmDeleteModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget);
+                currentRow = button.closest('tr');
+                $('#delItemName').text(button.data('name') || '');
+                $('#delId').val(button.data('id') || '');
+            });
+
+            /* AJAX delete - same endpoint as before, the controller stays untouched */
+            $('#delForm').on('submit', function (e) {
+                e.preventDefault();
+                var token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+                var body = new URLSearchParams();
+                body.append('id', $('#delId').val());
+                body.append('__RequestVerificationToken', token);
+
+                fetch($('#delForm').data('url'), { method: 'POST', body: body })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (data.success) {
+                            $('#confirmDeleteModal').modal('hide');
+                            if (currentRow) { currentRow.remove(); }
+                            toastr.success(data.message);
+                        } else { toastr.error(data.message); }
+                    })
+                    .catch(function () { toastr.error('Something went wrong.'); });
+            });
+        });
+    </script>
+}

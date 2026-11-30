@@ -1,0 +1,214 @@
+@model List<MyHospitalMVC.Models.DoctorSchedule>
+@using MyHospitalMVC.Models
+@{
+    ViewBag.Title = "Book an exam";
+
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    Func<DateTime, string> iso = d => d.ToString("yyyy-MM-dd", inv);
+    string ctrl = ViewContext.RouteData.Values["controller"].ToString();
+
+    Patient patient = (Patient)ViewBag.Patient;
+    DateTime selected = (DateTime)ViewBag.SelectedDate;
+    DateTime shown = (DateTime)ViewBag.Month;
+    var taken = (Dictionary<int, int>)ViewBag.Taken;
+    int maxDaysAhead = (int)ViewBag.MaxDaysAhead;
+
+    DateTime today = DateTime.Today;
+    DateTime lastDay = today.AddDays(maxDaysAhead);
+    int offset = (int)shown.DayOfWeek;                     
+    int daysInMonth = DateTime.DaysInMonth(shown.Year, shown.Month);
+    int dayNo = 1;
+
+    DateTime prevMonth = shown.AddMonths(-1);
+    DateTime nextMonth = shown.AddMonths(1);
+    bool canPrev = prevMonth >= new DateTime(today.Year, today.Month, 1);
+    bool canNext = nextMonth <= lastDay;
+}
+
+<style>
+    .cal-day { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; font-weight: 600; }
+    .cal-link { background: #f1f5f9; color: #1e293b; text-decoration: none; }
+    .cal-link:hover { background: #dbeafe; text-decoration: none; }
+    .cal-selected, .cal-selected:hover { background: #4e73df; color: #fff; }
+    .cal-off { color: #cbd5e1; }
+    .doc-avatar { width: 84px; height: 84px; border-radius: 14px; object-fit: cover; background: #eef2ff; color: #4e73df; font-weight: 800; font-size: 1.6rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+</style>
+
+<!-- Page Header -->
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-3 pb-2 border-bottom">
+    <div>
+        <h1 class="h4 mb-1 font-weight-bold text-primary">Book an exam</h1>
+        <p class="text-muted small mb-0">
+            For <strong>@patient.Name</strong> &middot; @patient.Specialization.Name clinic. Pick a day, then choose a doctor.
+        </p>
+    </div>
+    <div>
+        <a href="@Url.Action("Index", ctrl)" class="btn btn-info">
+            <i class="fas fa-arrow-left mr-1 me-1"></i> Back to patients
+        </a>
+    </div>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle mr-2 me-2"></i>@TempData["Error"]
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+}
+
+<div class="row">
+
+    <!-- ===== Calendar ===== -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow border-0">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h6 class="mb-0 font-weight-bold">@shown.ToString("MMMM yyyy", inv)</h6>
+                    <div>
+                        <a class="btn btn-sm btn-light @(canPrev ? "" : "disabled")"
+                           href="@(canPrev ? Url.Action("Book", ctrl, new { patientId = patient.Id, date = iso(selected), month = iso(prevMonth) }) : "#")">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                        <a class="btn btn-sm btn-light @(canNext ? "" : "disabled")"
+                           href="@(canNext ? Url.Action("Book", ctrl, new { patientId = patient.Id, date = iso(selected), month = iso(nextMonth) }) : "#")">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <table class="table table-borderless text-center mb-0">
+                    <thead>
+                        <tr class="text-muted small">
+                            <th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @while (dayNo <= daysInMonth)
+                        {
+                            <tr>
+                                @for (int dow = 0; dow < 7; dow++)
+                                {
+                                    if ((dayNo == 1 && dow < offset) || dayNo > daysInMonth)
+                                    {
+                                        <td></td>
+                                    }
+                                    else
+                                    {
+                                        DateTime cur = new DateTime(shown.Year, shown.Month, dayNo);
+                                        bool selectable = cur >= today && cur <= lastDay;
+                                        <td class="p-1">
+                                            @if (selectable)
+                                            {
+                                                <a class="cal-day cal-link @(cur == selected.Date ? "cal-selected" : "")"
+                                                   href="@Url.Action("Book", ctrl, new { patientId = patient.Id, date = iso(cur), month = iso(shown) })">@dayNo</a>
+                                            }
+                                            else
+                                            {
+                                                <span class="cal-day cal-off">@dayNo</span>
+                                            }
+                                        </td>
+                                        dayNo++;
+                                    }
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <p class="text-muted small mt-3 mb-0">You can book up to @maxDaysAhead days ahead.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Doctor list ===== -->
+    <div class="col-lg-8 mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+            <div>
+                <h5 class="font-weight-bold mb-0">Doctor List</h5>
+                <small class="text-muted">@selected.ToString("dddd, dd MMM yyyy", inv)</small>
+            </div>
+            <input type="text" id="doctorSearch" class="form-control" style="max-width:220px" placeholder="Search doctor" />
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center text-muted py-5">
+                    <i class="fas fa-user-md fa-2x mb-2"></i>
+                    <div>No @patient.Specialization.Name doctors work on @selected.ToString("dddd", inv). Try another day.</div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                @foreach (DoctorSchedule s in Model)
+                {
+                    int used = taken.ContainsKey(s.DoctorId) ? taken[s.DoctorId] : 0;
+                    int remaining = s.MaxPatients - used;
+                    string docName = s.Doctor.Name ?? "";
+                    string ini = docName.Length > 0 ? docName.Substring(0, 1).ToUpper() : "D";
+
+                    <div class="col-md-6 mb-3 doctor-card" data-name="@docName.ToLower()">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="d-flex">
+                                    @if (!string.IsNullOrEmpty(s.Doctor.ImagePath))
+                                    {
+                                        <img src="@Url.Content("~/Upload/Image/" + s.Doctor.ImagePath)" alt="@docName" class="doc-avatar mr-3 me-3" />
+                                    }
+                                    else
+                                    {
+                                        <div class="doc-avatar mr-3 me-3">@ini</div>
+                                    }
+
+                                    <div>
+                                        <h6 class="font-weight-bold mb-1">Dr. @docName</h6>
+                                        <div class="text-muted small mb-1">
+                                            <i class="fas fa-stethoscope mr-1 me-1"></i>@s.Doctor.Specialization.Name
+                                        </div>
+                                        <div class="text-muted small mb-1">
+                                            <i class="far fa-clock mr-1 me-1"></i>@s.StartTime.ToString("hh\\:mm") - @s.EndTime.ToString("hh\\:mm")
+                                        </div>
+                                        @if (remaining > 0)
+                                        {
+                                            <span class="badge badge-success bg-success">@remaining of @s.MaxPatients spots left</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-danger bg-danger">Fully booked</span>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="mt-3">
+                                    @if (remaining > 0)
+                                    {
+                                        <a class="btn btn-primary btn-block w-100"
+                                           href="@Url.Action("BookDoctor", ctrl, new { patientId = patient.Id, doctorId = s.DoctorId, date = iso(selected) })">Book Now</a>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn btn-secondary btn-block w-100" disabled>Fully booked</button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        document.getElementById('doctorSearch').addEventListener('input', function () {
+            var q = this.value.trim().toLowerCase();
+            document.querySelectorAll('.doctor-card').forEach(function (card) {
+                card.style.display = card.getAttribute('data-name').indexOf(q) !== -1 ? '' : 'none';
+            });
+        });
+    </script>
+}

@@ -1,0 +1,47 @@
+﻿@model MyHospitalMVC.Models.Prescription
+@{
+    ViewBag.Title = "Prescription";
+}
+
+<div class="card mx-auto" style="max-width:700px">
+    <div class="card-body">
+        <h3 class="text-center">MyHospital</h3>
+        <p class="text-center text-muted">Prescription @Model.Code</p>
+        <hr />
+
+        <div class="row">
+            <div class="col-6">
+                <h6>Doctor</h6>
+                <p class="mb-0">@Model.Doctor.Name</p>
+                <p class="mb-0">@Model.Doctor.Specialization.Name</p>
+                <p>@Model.Doctor.Phone</p>
+            </div>
+            <div class="col-6">
+                <h6>Patient</h6>
+                <p class="mb-0">@Model.Patient.Name</p>
+                <p class="mb-0">Age: @Model.Patient.Age</p>
+                <p>@Model.Patient.Phone</p>
+            </div>
+        </div>
+
+        <p><strong>Date:</strong> @Model.Date.ToString("yyyy-MM-dd HH:mm")</p>
+        <hr />
+
+        <h6>Diagnosis</h6>
+        <p style="white-space:pre-line">@Model.Diagnosis</p>
+
+        <h6>Medicines</h6>
+        <p style="white-space:pre-line">@Model.Medicines</p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Notes))
+        {
+            <h6>Notes</h6>
+            <p style="white-space:pre-line">@Model.Notes</p>
+        }
+    </div>
+</div>
+
+<div class="text-center mt-3 d-print-none">
+    <button class="btn btn-primary" onclick="window.print()">Print</button>
+    @Html.ActionLink("Back", "Index", new { doctorId = Model.DoctorId }, new { @class = "btn btn-secondary" })
+</div>

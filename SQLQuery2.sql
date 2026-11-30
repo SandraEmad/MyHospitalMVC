@@ -1,0 +1,2 @@
+﻿USE MyHospitalDb;
+ALTER TABLE Patients ADD ImagePath NVARCHAR(260) NULL;

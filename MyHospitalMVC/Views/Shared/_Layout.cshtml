@@ -1,0 +1,66 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - MyHospital</title>
+    @Styles.Render("~/Content/css")
+    @Styles.Render("~/Content/toastr")
+    @Scripts.Render("~/bundles/modernizr")
+</head>
+<body>
+
+
+
+    <div class="container body-content">
+        @RenderBody()
+        <hr />
+        <footer>
+            <p>&copy; @DateTime.Now.Year - MyHospital</p>
+        </footer>
+    </div>
+
+    @* Order matters: jQuery first, then bootstrap, toastr, our app.js *@
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @Scripts.Render("~/bundles/toastr")
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @Scripts.Render("~/bundles/app")
+
+    @* Show messages that controllers put in TempData *@
+    <script>
+
+        toastr.options = {
+            closeButton: true,
+            progressBar: true,
+            positionClass: "toast-top-right",
+            timeOut: 4000
+        };
+        @if (TempData["Success"] != null)
+        {
+            <text>toastr.success(@Html.Raw(Json.Encode(TempData["Success"])));</text>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <text>toastr.error(@Html.Raw(Json.Encode(TempData["Error"])));</text>
+        }
+
+    </script>
+    <script>
+    toastr.options = {
+        closeButton: true,
+        progressBar: true,
+        positionClass: "toast-top-right",
+        timeOut: 4000
+    };
+
+    var successMsg = @Html.Raw(Json.Encode(TempData["Success"]));
+    var errorMsg = @Html.Raw(Json.Encode(TempData["Error"]));
+
+    if (successMsg) toastr.success(successMsg);
+    if (errorMsg) toastr.error(errorMsg);
+    </script>
+
+    @RenderSection("scripts", required: false)
+</body>
+</html>

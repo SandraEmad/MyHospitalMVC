@@ -1,0 +1,277 @@
+﻿@model MyHospitalMVC.Models.Doctor
+@using MyHospitalMVC.Models
+@{
+    ViewBag.Title = "Add Doctor";
+}
+
+<!-- Page Header -->
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-3 pb-2 border-bottom">
+    <div>
+        <h1 class="h4 mb-1 font-weight-bold text-primary">Add Doctor</h1>
+        <p class="text-muted small mb-0">Add a new doctor, assign a specialization, and upload photo & CV.</p>
+    </div>
+    <div>
+        <a href="@Url.Action("Index")" class="btn btn-info">
+            <i class="fas fa-arrow-left mr-1"></i> Back to Doctors
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Form Section -->
+    <div class="col-lg-7 col-xl-6 mb-4">
+        <div class="card shadow border-0">
+            <div class="card-header bg-dark text-white">
+                <i class="fas fa-user-md mr-2"></i> Doctor Information
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm("Create", "Doctors", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                    if (ViewData.ModelState.ContainsKey("") && ViewData.ModelState[""].Errors.Count > 0)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <div class="font-weight-bold mb-1">We couldn't add the doctor.</div>
+                            <div class="small text-muted mb-2">Please review the messages below and try again.</div>
+                            @Html.ValidationSummary(true, "", new { @class = "text-danger mb-0" })
+                            <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        </div>
+                    }
+
+            <div class="row">
+                <!-- Name -->
+                <div class="col-md-6 form-group">
+                    @Html.LabelFor(m => m.Name, new { @class = "mb-1" })
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        @Html.EditorFor(m => m.Name, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger small" })
+                </div>
+
+                <!-- Phone -->
+                <div class="col-md-6 form-group">
+                    @Html.LabelFor(m => m.Phone, new { @class = "mb-1" })
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                        @Html.EditorFor(m => m.Phone, new { htmlAttributes = new { @class = "form-control", maxlength = 11, placeholder = "01012345678" } })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger small" })
+                </div>
+                <!-- Email (حساب الدخول) -->
+                <div class="col-12 form-group">
+                    <label class="mb-1" for="Email">Email</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                        @Html.TextBox("Email", null, new { @class = "form-control", type = "email", placeholder = "doctor@myhospital.com", autocomplete = "off" })
+                    </div>
+                    @Html.ValidationMessage("Email", "", new { @class = "text-danger small" })
+                </div>
+
+                <!-- Password -->
+                <div class="col-md-6 form-group">
+                    <label class="mb-1" for="Password">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        @Html.Password("Password", null, new { @class = "form-control", autocomplete = "new-password" })
+                    </div>
+                    @Html.ValidationMessage("Password", "", new { @class = "text-danger small" })
+                </div>
+
+                <!-- Confirm password -->
+                <div class="col-md-6 form-group">
+                    <label class="mb-1" for="ConfirmPassword">Confirm password</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        @Html.Password("ConfirmPassword", null, new { @class = "form-control", autocomplete = "new-password" })
+                    </div>
+                    @Html.ValidationMessage("ConfirmPassword", "", new { @class = "text-danger small" })
+                </div>
+                <!-- Specialization -->
+                <div class="col-12 form-group">
+                    @Html.LabelFor(m => m.SpecializationId, new { @class = "mb-1" })
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-stethoscope"></i></span>
+                        @Html.DropDownListFor(m => m.SpecializationId, (SelectList)ViewBag.Specializations, "-- Choose --", new { @class = "custom-select" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.SpecializationId, "", new { @class = "text-danger small" })
+                </div>
+
+                <!-- Photo -->
+                <div class="col-md-6 form-group">
+                    <label class="mb-1">Photo</label>
+                    <div class="custom-file">
+                        <input type="file" name="imageFile" id="imageFile" accept=".jpg,.jpeg,.png" class="custom-file-input" />
+                        <label class="custom-file-label" for="imageFile">Choose photo</label>
+                    </div>
+                    @Html.ValidationMessage("imageFile", "", new { @class = "text-danger small" })
+                    <span class="form-text text-muted small">JPG or PNG, up to 2 MB (optional)</span>
+                </div>
+
+                <!-- Resume (CV) -->
+                <div class="col-md-6 form-group">
+                    <label class="mb-1">Resume (CV)</label>
+                    <div class="custom-file">
+                        <input type="file" name="resumeFile" id="resumeFile" accept=".pdf" class="custom-file-input" />
+                        <label class="custom-file-label" for="resumeFile">Choose PDF</label>
+                    </div>
+                    @Html.ValidationMessage("resumeFile", "", new { @class = "text-danger small" })
+                    <span class="form-text text-muted small">PDF, up to 5 MB (optional)</span>
+                </div>
+
+                <!-- Working schedule -->
+                <div class="col-12 form-group">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <label class="mb-0"><i class="fas fa-calendar-alt mr-1"></i> Working schedule</label>
+                        <button type="button" class="btn btn-sm btn-success" id="btnAddRow">
+                            <i class="fas fa-plus mr-1"></i> Add day
+                        </button>
+                    </div>
+
+                    <div class="table-responsive border rounded">
+                        <table class="table table-sm mb-0">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Day</th>
+                                    <th>From</th>
+                                    <th>To</th>
+                                    <th style="width:110px">Max patients</th>
+                                    <th style="width:45px"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="scheduleBody">
+                                @{
+                                    var rows = ViewBag.Schedules as List<DoctorSchedule> ?? new List<DoctorSchedule>();
+                                }
+                                @for (int i = 0; i < rows.Count; i++)
+                                {
+                                    <tr class="js-schedule-row">
+                                        <td>
+                                            @Html.DropDownList("schedules[" + i + "].WeekDay",
+                                                new SelectList(Enum.GetValues(typeof(WeekDay)), rows[i].WeekDay),
+                                                "-- Choose --", new { @class = "custom-select custom-select-sm", data_field = "WeekDay" })
+                                            @Html.ValidationMessage("schedules[" + i + "].WeekDay", "", new { @class = "text-danger small" })
+                                        </td>
+                                        <td>
+                                            @Html.TextBox("schedules[" + i + "].StartTime", rows[i].StartTime.ToString("hh\\:mm"),
+                                                new { type = "time", @class = "form-control form-control-sm", data_field = "StartTime" })
+                                            @Html.ValidationMessage("schedules[" + i + "].StartTime", "", new { @class = "text-danger small" })
+                                        </td>
+                                        <td>
+                                            @Html.TextBox("schedules[" + i + "].EndTime", rows[i].EndTime.ToString("hh\\:mm"),
+                                                new { type = "time", @class = "form-control form-control-sm", data_field = "EndTime" })
+                                            @Html.ValidationMessage("schedules[" + i + "].EndTime", "", new { @class = "text-danger small" })
+                                        </td>
+                                        <td>
+                                            @Html.TextBox("schedules[" + i + "].MaxPatients", rows[i].MaxPatients == 0 ? "" : rows[i].MaxPatients.ToString(),
+                                                new { type = "number", min = 1, max = 200, @class = "form-control form-control-sm", data_field = "MaxPatients" })
+                                            @Html.ValidationMessage("schedules[" + i + "].MaxPatients", "", new { @class = "text-danger small" })
+                                        </td>
+                                        <td class="text-right">
+                                            <button type="button" class="btn btn-sm btn-outline-danger js-remove-row" title="Remove">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <span class="form-text text-muted small">One shift per day. Max patients = daily queue limit.</span>
+
+                    <!-- Row template (بيتنسخ بالـ JS لما تدوسي Add day) -->
+                    <template id="scheduleRowTemplate">
+                        <tr class="js-schedule-row">
+                            <td>
+                                @Html.DropDownList("tpl_WeekDay", new SelectList(Enum.GetValues(typeof(WeekDay))), "-- Choose --",
+                                    new { @class = "custom-select custom-select-sm", data_field = "WeekDay" })
+                            </td>
+                            <td><input type="time" class="form-control form-control-sm" data-field="StartTime" value="09:00" /></td>
+                            <td><input type="time" class="form-control form-control-sm" data-field="EndTime" value="14:00" /></td>
+                            <td><input type="number" min="1" max="200" class="form-control form-control-sm" data-field="MaxPatients" value="20" /></td>
+                            <td class="text-right">
+                                <button type="button" class="btn btn-sm btn-outline-danger js-remove-row" title="Remove">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </template>
+                </div>
+
+                <!-- Actions -->
+                <div class="col-12 d-flex justify-content-end mt-2">
+                    <button type="submit" class="btn btn-primary mr-1">
+                        <i class="fas fa-user-md mr-1"></i> Save Doctor
+                    </button>
+                    <a href="@Url.Action("Index")" class="btn btn-info">
+                        <i class="fas fa-times-circle mr-1"></i> Cancel
+                    </a>
+                </div>
+            </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Guidelines Section -->
+    <div class="col-lg-5 col-xl-6 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <i class="fas fa-lightbulb mr-2"></i> Guidelines
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled small mb-0">
+                    <li class="mb-2"><i class="fas fa-check-circle text-success mr-1"></i> The doctor name should be properly capitalized.</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success mr-1"></i> Phone number must be 11 digits (mobile format).</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success mr-1"></i> Choose the doctor's specialization from the list.</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success mr-1"></i> Photo is optional: JPG or PNG, max 2 MB.</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success mr-1"></i> CV is optional: PDF only, max 5 MB.</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success mr-1"></i> Add at least one working day: choose the day, hours and daily patient limit.</li>
+                    <li><i class="fas fa-check-circle text-success mr-1"></i> You can edit the doctor later from the Doctors list.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script>
+        document.querySelectorAll('.custom-file-input').forEach(function (input) {
+            input.addEventListener('change', function () {
+                var fileName = this.files.length ? this.files[0].name : 'Choose file';
+                var label = this.parentElement.querySelector('.custom-file-label');
+                if (label) { label.textContent = fileName; }
+            });
+        });
+
+        var scheduleBody = document.getElementById('scheduleBody');
+        var rowTemplate = document.getElementById('scheduleRowTemplate');
+
+        function reindexRows() {
+            scheduleBody.querySelectorAll('.js-schedule-row').forEach(function (row, i) {
+                row.querySelectorAll('[data-field]').forEach(function (el) {
+                    el.name = 'schedules[' + i + '].' + el.getAttribute('data-field');
+                    el.removeAttribute('id');
+                });
+            });
+        }
+
+        function addRow() {
+            scheduleBody.appendChild(rowTemplate.content.firstElementChild.cloneNode(true));
+            reindexRows();
+        }
+
+        document.getElementById('btnAddRow').addEventListener('click', addRow);
+
+        scheduleBody.addEventListener('click', function (e) {
+            var btn = e.target.closest('.js-remove-row');
+            if (!btn) return;
+            btn.closest('tr').remove();
+            reindexRows();
+        });
+
+        if (!scheduleBody.querySelector('.js-schedule-row')) { addRow(); }
+    </script>
+}

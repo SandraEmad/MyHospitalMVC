@@ -1,0 +1,183 @@
+﻿@model MyHospitalMVC.Models.RegisterViewModel
+@{
+    ViewBag.Title = "Register";
+    Layout = null; // صفحة مستقلة عن الـ Layout - شكل خاص بصفحات الدخول
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - MyHospital</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,300,400,600,700,800,900" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        body {
+            min-height: 100vh;
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #4e73df 0%, #224abe 45%, #1cc88a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 1rem 3rem rgba(0,0,0,.25);
+            width: 100%;
+            max-width: 440px;
+            padding: 42px 38px;
+        }
+
+        .auth-logo {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4e73df, #224abe);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 14px;
+            box-shadow: 0 .5rem 1rem rgba(78,115,223,.4);
+        }
+
+        .auth-card h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #2e3350;
+            margin-bottom: 4px;
+        }
+
+        .auth-card .sub {
+            color: #858796;
+            font-size: .86rem;
+            margin-bottom: 26px;
+        }
+
+        .field-icon {
+            position: relative;
+        }
+
+            .field-icon i {
+                position: absolute;
+                left: 14px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #b7b9cc;
+                font-size: .85rem;
+            }
+
+            .field-icon input {
+                padding-left: 38px;
+                border-radius: 8px;
+            }
+
+        .auth-card label {
+            font-weight: 700;
+            font-size: .78rem;
+            color: #5a5c69;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        .btn-auth {
+            background: linear-gradient(135deg, #1cc88a, #169b6b);
+            border: 0;
+            border-radius: 8px;
+            padding: 11px;
+            font-weight: 800;
+            letter-spacing: .03em;
+        }
+
+            .btn-auth:hover {
+                opacity: .92;
+            }
+
+        .form-control:focus {
+            border-color: #1cc88a;
+            box-shadow: 0 0 0 .2rem rgba(28,200,138,.25);
+        }
+
+        .validation-summary-errors {
+            background: #fdecea;
+            border: 1px solid #f5c6cb;
+            border-radius: 8px;
+            padding: 10px 14px;
+        }
+
+            .validation-summary-errors ul {
+                margin: 0;
+                padding: 0;
+                list-style: none;
+            }
+    </style>
+</head>
+<body>
+    <div class="auth-card">
+        <div class="text-center">
+            <div class="auth-logo"><i class="fas fa-hospital"></i></div>
+            <h1>Create Account</h1>
+            <div class="sub">Create a new account to get started</div>
+        </div>
+
+        @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { role = "form" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary("", new { @class = "text-danger small mb-3" })
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Name)
+                <div class="field-icon">
+                    <i class="fas fa-user"></i>
+                    @Html.TextBoxFor(m => m.Name, new { @class = "form-control", placeholder = "Your full name" })
+                </div>
+                @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger small" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Email)
+                <div class="field-icon">
+                    <i class="fas fa-envelope"></i>
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "you@example.com" })
+                </div>
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Password)
+                <div class="field-icon">
+                    <i class="fas fa-lock"></i>
+                    @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Choose a strong password" })
+                </div>
+                @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger small" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.ConfirmPassword)
+                <div class="field-icon">
+                    <i class="fas fa-redo"></i>
+                    @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", placeholder = "Repeat the password" })
+                </div>
+                @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-danger small" })
+            </div>
+
+            <button type="submit" class="btn btn-success btn-block btn-auth mt-3">
+                <i class="fas fa-user-plus mr-1"></i> Register
+            </button>
+        }
+
+        <div class="text-center mt-3 small">
+            Already have an account? <a href="@Url.Action("Login", "Account")" class="font-weight-bold">Sign in</a>
+        </div>
+        <div class="text-center mt-2 text-muted" style="font-size:.72rem">&copy; @DateTime.Now.Year MyHospital</div>
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/jqueryval")
+</body>
+</html>

@@ -1,0 +1,40 @@
+﻿
+@{
+    ViewBag.Title = "_DoctorTopbarInfo";
+  
+        string rawName = ViewBag.DoctorName as string ?? "";
+        string docName = rawName == "" ? "Doctor" : "Dr. " + rawName;
+        string docSpec = ViewBag.DoctorSpec as string ?? "";
+        string docImage = ViewBag.DoctorImage as string ?? "";
+
+        var parts = rawName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        string docInitials = (
+            (parts.Length > 0 ? parts[0].Substring(0, 1) : "") +
+            (parts.Length > 1 ? parts[1].Substring(0, 1) : "")
+        ).ToUpper();
+        if (docInitials == "") { docInitials = "DR"; }
+    
+}
+
+<ul class="navbar-nav ml-auto">
+    <li class="nav-item d-flex align-items-center mr-3">
+        <div class="text-right mr-2">
+            <div class="text-gray-800 small font-weight-bold">@docName</div>
+            @if (docSpec != "")
+            {
+                <div class="text-gray-500" style="font-size:.72rem">@docSpec</div>
+            }
+        </div>
+        <a href="@Url.Action("EditProfile", "DoctorPanel")" class="avatar" title="Edit profile">
+            @if (docImage != "")
+            {
+                <img src="@Url.Content("~/Upload/Image/" + docImage)" alt="@docName" />
+            }
+            else
+            {
+                @docInitials
+            }
+        </a>
+    </li>
+</ul>
+

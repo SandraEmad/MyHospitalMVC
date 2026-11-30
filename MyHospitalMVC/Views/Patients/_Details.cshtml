@@ -1,0 +1,69 @@
+﻿@model MyHospitalMVC.Models.Patient
+
+@{
+    // Initials for the avatar circle (e.g. "Ahmed Hassan" -> "AH")
+    var parts = (Model.Name ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+    var initials = (parts.Length > 0 ? parts[0].Substring(0, 1) : "") +
+                   (parts.Length > 1 ? parts[1].Substring(0, 1) : "");
+}
+
+<div class="modal-header bg-dark text-white">
+    <h5 class="modal-title"><i class="fas fa-procedures mr-2"></i> Patient Details</h5>
+    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+
+<div class="modal-body">
+    <div class="text-center mb-3">
+        <div class="rounded-circle bg-secondary d-inline-flex align-items-center justify-content-center text-white font-weight-bold"
+             style="width:64px;height:64px;font-size:1.25rem;">
+            @initials.ToUpper()
+        </div>
+        <div class="h5 mb-1 mt-2 font-weight-bold">@Model.DisplayName</div>
+        <span class="badge badge-pill badge-light border">
+            <i class="fas fa-stethoscope mr-1"></i>@Model.Specialization.Name
+        </span>
+    </div>
+
+    <ul class="list-group list-group-flush">
+        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <span class="text-muted"><i class="fas fa-id-badge mr-2"></i>Code</span>
+            <span class="font-weight-bold">@Model.Code</span>
+        </li>
+        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <span class="text-muted"><i class="fas fa-birthday-cake mr-2"></i>Age</span>
+            <span>@Model.Age</span>
+        </li>
+        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <span class="text-muted"><i class="fas fa-venus-mars mr-2"></i>Gender</span>
+            <span>@Model.GenderValue</span>
+        </li>
+        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <span class="text-muted"><i class="fas fa-phone mr-2"></i>Phone</span>
+            <span>@(string.IsNullOrWhiteSpace(Model.Phone) ? "-" : Model.Phone)</span>
+        </li>
+        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <span class="text-muted"><i class="fas fa-info-circle mr-2"></i>Status</span>
+            @if ((int)Model.StatusValue == 1)
+            {
+                <span class="badge badge-pill badge-warning text-dark">@Model.StatusValue</span>
+            }
+            else if ((int)Model.StatusValue == 2)
+            {
+                <span class="badge badge-pill badge-info">@Model.StatusValue</span>
+            }
+            else
+            {
+                <span class="badge badge-pill badge-success">@Model.StatusValue</span>
+            }
+        </li>
+    </ul>
+</div>
+
+<div class="modal-footer">
+    <a href="@Url.Action("Edit", "Patients", new { id = Model.Id })" class="btn btn-sm btn-primary">
+        <i class="fas fa-edit mr-1"></i> Edit
+    </a>
+    <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Close</button>
+</div>

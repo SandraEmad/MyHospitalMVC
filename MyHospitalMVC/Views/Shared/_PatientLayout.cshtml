@@ -1,0 +1,394 @@
+@{
+    string ctrl = ViewContext.RouteData.Values["controller"].ToString();
+    string act = ViewContext.RouteData.Values["action"].ToString();
+
+   
+    Func<string, string, string> active = (c, a) =>
+        ctrl.Equals(c, StringComparison.OrdinalIgnoreCase)
+        && (a == null || act.Equals(a, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+
+    string accountName = User.Identity.IsAuthenticated ? User.Identity.Name : "";
+    string accountInitial = string.IsNullOrEmpty(accountName) ? "P" : accountName.Substring(0, 1).ToUpper();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - Patient Portal</title>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,300,400,600,700,800,900" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/startbootstrap-sb-admin-2@4.1.4/css/sb-admin-2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/toastr@2.1.4/build/toastr.min.css" rel="stylesheet" />
+
+    <style>
+        :root {
+            --brand: #1cc88a;
+            --brand-dark: #13855c;
+            --bg: #f4f6fb;
+            --ink: #1e293b;
+        }
+
+        body, #content-wrapper {
+            background: var(--bg);
+        }
+
+        /* ================= Sidebar ================= */
+        .sidebar {
+            background: linear-gradient(180deg, #1cc88a 0%, #13855c 100%) !important;
+            /* بتفضل ثابتة وإنتي بتعملي scroll للصفحة */
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            align-self: flex-start;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+            .sidebar::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .sidebar::-webkit-scrollbar-thumb {
+                background: rgba(255, 255, 255, .25);
+                border-radius: 6px;
+            }
+
+            .sidebar .sidebar-brand {
+                height: 4.5rem;
+            }
+
+            .sidebar .sidebar-brand-icon i {
+                width: 40px;
+                height: 40px;
+                border-radius: 12px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                background: rgba(255, 255, 255, .2);
+                color: #fff;
+                font-size: 1.05rem;
+            }
+
+            .sidebar .sidebar-divider {
+                border-top: 1px solid rgba(255, 255, 255, .18);
+            }
+
+            .sidebar .sidebar-heading {
+                color: rgba(255, 255, 255, .65);
+                font-size: .68rem;
+                letter-spacing: .1em;
+                padding: 0 1.5rem;
+            }
+
+            .sidebar .nav-item .nav-link {
+                width: auto !important;
+                margin: .15rem .75rem;
+                padding: .8rem 1rem;
+                border-radius: 12px;
+                color: rgba(255, 255, 255, .85);
+                transition: background .15s ease, color .15s ease, transform .15s ease;
+            }
+
+                .sidebar .nav-item .nav-link i {
+                    color: inherit;
+                    opacity: .95;
+                }
+
+                .sidebar .nav-item .nav-link:hover {
+                    background: rgba(255, 255, 255, .14);
+                    color: #fff;
+                    transform: translateX(2px);
+                }
+
+            .sidebar .nav-item.active .nav-link {
+                background: rgba(255, 255, 255, .25);
+                color: #fff;
+                box-shadow: inset 3px 0 0 #fff;
+            }
+
+            .sidebar .nav-item form {
+                margin: 0;
+            }
+
+        /* ================= Topbar ================= */
+        .topbar {
+            height: 4.5rem;
+            box-shadow: 0 2px 14px rgba(15, 23, 42, .05) !important;
+        }
+
+        .page-title {
+            font-weight: 800;
+            color: var(--ink);
+            margin: 0;
+        }
+
+        /* ================= Content ================= */
+        .card {
+            border-radius: 16px;
+            border-color: rgba(15, 23, 42, .06);
+            box-shadow: 0 4px 20px rgba(15, 23, 42, .06) !important;
+        }
+
+        .card-header {
+            border-radius: 16px 16px 0 0 !important;
+            border-bottom: 0;
+        }
+
+        .btn {
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .form-control, .custom-select {
+            border-radius: 10px;
+        }
+
+        .table thead th {
+            border-top: 0;
+        }
+
+        .modal-content {
+            border: 0;
+            border-radius: 16px;
+        }
+
+        #content .container-fluid {
+            animation: pageIn .35s ease;
+        }
+
+        @@keyframes pageIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .sticky-footer {
+            box-shadow: none;
+            border-top: 1px solid rgba(15, 23, 42, .06);
+        }
+
+        /* ================= Components اللي الصفحات بتستخدمها ================= */
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: .85rem;
+            flex-shrink: 0;
+        }
+
+            .avatar.big {
+                width: 64px;
+                height: 64px;
+                font-size: 1.2rem;
+            }
+
+        .pill-time {
+            background: #e6faf2;
+            color: #1cc88a;
+            font-weight: 800;
+            border-radius: 8px;
+            padding: 4px 10px;
+            display: inline-block;
+            font-size: .82rem;
+        }
+
+        .tl {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+            .tl li {
+                display: flex;
+                gap: 12px;
+                padding: 10px 2px;
+                border-bottom: 1px dashed #e3e6f0;
+                align-items: center;
+            }
+
+                .tl li:last-child {
+                    border-bottom: 0;
+                }
+
+            .tl .t {
+                width: 52px;
+                font-weight: 800;
+                color: #1cc88a;
+            }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #e3e6f0;
+        }
+
+            .info-row:last-child {
+                border-bottom: 0;
+            }
+
+            .info-row .k {
+                color: #858796;
+            }
+
+            .info-row .v {
+                font-weight: 700;
+            }
+
+        .stat-card {
+            border-left: 4px solid;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 18px 20px;
+        }
+
+            .stat-card .ic {
+                width: 48px;
+                height: 48px;
+                border-radius: 50%;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.05rem;
+            }
+    </style>
+</head>
+<body id="page-top">
+    <div id="wrapper">
+
+        <!-- Sidebar -->
+        <ul class="navbar-nav sidebar sidebar-dark accordion" id="accordionSidebar">
+
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="@Url.Action("Index", "PatientPanel")">
+                <div class="sidebar-brand-icon">
+                    <i class="fas fa-hospital-user"></i>
+                </div>
+                <div class="sidebar-brand-text mx-3">Patient Portal</div>
+            </a>
+
+            <hr class="sidebar-divider my-0">
+
+            <li class="nav-item @active("PatientPanel", "Index")">
+                <a class="nav-link" href="@Url.Action("Index", "PatientPanel")">
+                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <li class="nav-item @active("Patients", null)">
+                <a class="nav-link" href="@Url.Action("Index", "Patients")">
+                    <i class="fas fa-fw fa-users"></i>
+                    <span>Patients</span>
+                </a>
+            </li>
+
+            <li class="nav-item @active("PatientPanel", "MyAppointments")">
+                <a class="nav-link" href="@Url.Action("MyAppointments", "PatientPanel")">
+                    <i class="fas fa-fw fa-calendar-check"></i>
+                    <span>My Appointments</span>
+                </a>
+            </li>
+
+            <li class="nav-item @active("PatientPanel", "AllPrescriptions")">
+                <a class="nav-link" href="@Url.Action("AllPrescriptions", "PatientPanel")">
+                    <i class="fas fa-fw fa-file-prescription"></i>
+                    <span>My Prescriptions</span>
+                </a>
+            </li>
+
+
+            <hr class="sidebar-divider">
+            <div class="sidebar-heading">Account</div>
+
+            <li class="nav-item @active("PatientPanel", "Profile")">
+                <a class="nav-link" href="@Url.Action("Profile", "PatientPanel")">
+                    <i class="fas fa-fw fa-user-edit"></i>
+                    <span>My Profile</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                @using (Html.BeginForm("LogOff", "Account", FormMethod.Post, new { id = "sidebarLogoutForm" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <a class="nav-link" href="javascript:document.getElementById('sidebarLogoutForm').submit()">
+                        <i class="fas fa-fw fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                }
+            </li>
+
+            <hr class="sidebar-divider d-none d-md-block">
+
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
+            </div>
+        </ul>
+        <!-- End Sidebar -->
+
+        <div id="content-wrapper" class="d-flex flex-column">
+            <div id="content">
+
+                <!-- Topbar -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top">
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
+                    </button>
+
+                    <h5 class="page-title d-none d-sm-block">@ViewBag.Title</h5>
+
+                    <ul class="navbar-nav ml-auto">
+                        @Html.Action("TopbarInfo", "PatientPanel")
+                    </ul>
+                </nav>
+
+                <div class="container-fluid">
+                    @RenderBody()
+                </div>
+            </div>
+
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto">
+                        <span>&copy; @DateTime.Now.Year MyHospital - Patient Portal</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/startbootstrap-sb-admin-2@4.1.4/js/sb-admin-2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastr@2.1.4/build/toastr.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+
+    @RenderSection("scripts", required: false)
+</body>
+</html>

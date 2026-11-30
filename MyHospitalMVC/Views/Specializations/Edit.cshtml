@@ -1,0 +1,85 @@
+﻿@model MyHospitalMVC.Models.Specialization
+@{
+    ViewBag.Title = "Edit Specialization";
+}
+
+<!-- Page Header -->
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-3 pb-2 border-bottom">
+    <div>
+        <h1 class="h4 mb-1 font-weight-bold text-primary">Edit Specialization</h1>
+        <p class="text-muted small mb-0">Update the specialization name used when assigning doctors.</p>
+    </div>
+    <div>
+        <a href="@Url.Action("Index")" class="btn btn-info">
+            <i class="fas fa-arrow-left mr-1"></i> Back to Specializations
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Form Section -->
+    <div class="col-lg-7 col-xl-6 mb-4">
+        <div class="card shadow border-0">
+            <div class="card-header bg-dark text-white">
+                <i class="fas fa-stethoscope mr-2"></i> Specialization Information
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm())
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.Id)
+
+                    if (ViewData.ModelState.ContainsKey("") && ViewData.ModelState[""].Errors.Count > 0)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <div class="font-weight-bold mb-1">We couldn't save your changes.</div>
+                            <div class="small text-muted mb-2">Please review the messages below and try again.</div>
+                            @Html.ValidationSummary(true, "", new { @class = "text-danger mb-0" })
+                            <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        </div>
+                    }
+
+                    <!-- Name -->
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Name, new { @class = "mb-1" })
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-stethoscope"></i></span>
+                            @Html.EditorFor(m => m.Name, new { htmlAttributes = new { @class = "form-control", placeholder = "e.g. Cardiology" } })
+                        </div>
+                        @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-flex justify-content-end mt-3">
+                        <button type="submit" class="btn btn-primary mr-1">
+                            <i class="fas fa-save mr-1"></i> Save Changes
+                        </button>
+                        <a href="@Url.Action("Index")" class="btn btn-info">
+                            <i class="fas fa-times-circle mr-1"></i> Cancel
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Guidelines Section -->
+    <div class="col-lg-5 col-xl-6 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <i class="fas fa-lightbulb mr-2"></i> Guidelines
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled small mb-0">
+                    <li class="mb-2"><i class="fas fa-check-circle text-success mr-1"></i> Keep the name short and clear (e.g. Cardiology, Pediatrics).</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success mr-1"></i> Specialization names should be unique.</li>
+                    <li><i class="fas fa-check-circle text-success mr-1"></i> Renaming a specialization does not affect the doctors assigned to it.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

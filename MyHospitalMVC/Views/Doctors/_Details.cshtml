@@ -1,0 +1,87 @@
+﻿@using MyHospitalMVC.Helpers
+@model MyHospitalMVC.Models.Doctor
+
+<div class="modal-header bg-dark text-white">
+    <h5 class="modal-title"><i class="fas fa-user-md mr-2"></i> Doctor Details</h5>
+    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+
+<div class="modal-body">
+    <div class="row">
+        <div class="col-sm-4 text-center mb-3 mb-sm-0">
+            @Html.Image(Model.ImagePath, Model.Name, "120", "120")
+            <div class="mt-2">
+                <span class="badge badge-pill badge-light border">
+                    <i class="fas fa-stethoscope mr-1"></i>@Model.Specialization.Name
+                </span>
+            </div>
+        </div>
+        <div class="col-sm-8">
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                    <span class="text-muted"><i class="fas fa-id-badge mr-2"></i>Code</span>
+                    <span class="font-weight-bold">@Model.Code</span>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                    <span class="text-muted"><i class="fas fa-user mr-2"></i>Email</span>
+                    <span class="font-weight-bold">@Model.AspNetUser.Email</span>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                    <span class="text-muted"><i class="fas fa-user mr-2"></i>Name</span>
+                    <span class="font-weight-bold">@Model.DisplayName</span>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                    <span class="text-muted"><i class="fas fa-phone mr-2"></i>Phone</span>
+                    <span>@(string.IsNullOrWhiteSpace(Model.Phone) ? "-" : Model.Phone)</span>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                    <span class="text-muted"><i class="fas fa-file-pdf mr-2"></i>Resume</span>
+                    @if (!string.IsNullOrEmpty(Model.ResumePath))
+                    {
+                        <a href="@Url.Content("~/Upload/Resumes/" + Model.ResumePath)" target="_blank">
+                            <i class="fas fa-external-link-alt mr-1"></i>Open CV (PDF)
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="text-muted">No resume uploaded</span>
+                    }
+                </li>
+            </ul>
+        </div>
+    </div>
+    <hr />
+    <h6 class="font-weight-bold mb-2"><i class="fas fa-calendar-alt mr-2"></i>Working schedule</h6>
+    @if (Model.DoctorSchedules.Any())
+    {
+        <table class="table table-sm mb-0">
+            <thead class="thead-light">
+                <tr><th>Day</th><th>From</th><th>To</th><th>Max patients</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.DoctorSchedules.OrderBy(x => x.WeekDay))
+                {
+                    <tr>
+                        <td>@s.WeekDay</td>
+                        <td>@s.StartTime.ToString("hh\\:mm")</td>
+                        <td>@s.EndTime.ToString("hh\\:mm")</td>
+                        <td>@s.MaxPatients</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <span class="text-muted">No schedule set</span>
+    }
+</div>
+
+<div class="modal-footer">
+    <a href="@Url.Action("Edit", "Doctors", new { id = Model.Id })" class="btn btn-sm btn-primary">
+        <i class="fas fa-edit mr-1"></i> Edit
+    </a>
+    <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Close</button>
+</div>

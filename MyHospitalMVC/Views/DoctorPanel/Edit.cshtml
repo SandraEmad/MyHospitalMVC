@@ -1,0 +1,85 @@
+﻿@model MyHospitalMVC.Models.Prescription
+@{
+    ViewBag.Title = "Edit Prescription";
+
+}
+
+<h2>Edit Prescription @Model.Code</h2>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">Doctor</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Code</dt>
+                    <dd class="col-sm-8">@Model.Doctor.Code</dd>
+
+                    <dt class="col-sm-4">Name</dt>
+                    <dd class="col-sm-8">@Model.Doctor.Name</dd>
+
+                    <dt class="col-sm-4">Specialization</dt>
+                    <dd class="col-sm-8">@Model.Doctor.Specialization.Name</dd>
+
+                    <dt class="col-sm-4">Phone</dt>
+                    <dd class="col-sm-8">@Model.Doctor.Phone</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">Patient</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Code</dt>
+                    <dd class="col-sm-8">@Model.Patient.Code</dd>
+
+                    <dt class="col-sm-4">Name</dt>
+                    <dd class="col-sm-8">@Model.Patient.Name</dd>
+
+                    <dt class="col-sm-4">Age</dt>
+                    <dd class="col-sm-8">@Model.Patient.Age years</dd>
+
+                    <dt class="col-sm-4">Gender</dt>
+                    <dd class="col-sm-8">@Model.Patient.GenderValue</dd>
+
+                    <dt class="col-sm-4">Phone</dt>
+                    <dd class="col-sm-8">@Model.Patient.Phone</dd>
+
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">@Model.Patient.StatusValue</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+@using (Html.BeginForm("Edit", "DoctorPanel", FormMethod.Post))
+{
+
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.Diagnosis, new { @class = "form-label" })
+        @Html.TextAreaFor(m => m.Diagnosis, 3, 50, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.Diagnosis, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.Medicines, new { @class = "form-label" })
+        @Html.TextAreaFor(m => m.Medicines, 4, 50, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.Medicines, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.Notes, new { @class = "form-label" })
+        @Html.TextAreaFor(m => m.Notes, 3, 50, new { @class = "form-control" })
+    </div>
+
+    <button type="submit" class="btn btn-primary">Update</button>
+    @Html.ActionLink("Cancel", "Index", new { doctorId = Model.DoctorId }, new { @class = "btn btn-secondary" })
+}

@@ -1,0 +1,200 @@
+﻿@model MyHospitalMVC.Models.Doctor
+@{
+    ViewBag.Title = "Edit Profile";
+}
+
+<!-- Page Header -->
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+    <div>
+        <h1 class="h3 mb-1 font-weight-bold text-primary">Edit Profile</h1>
+        <p class="text-muted mb-0">Update your personal info and password.</p>
+    </div>
+    <div>
+        <a href="@Url.Action("Index", "DoctorPanel")" class="btn btn-dark">
+            <i class="fas fa-arrow-left mr-1"></i> Back to Panel
+        </a>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle mr-2"></i>@TempData["Success"]
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle mr-2"></i>@TempData["Error"]
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+    </div>
+}
+
+<div class="row">
+
+    <!-- Personal Information -->
+    <div class="col-xl-8 mb-4">
+        @using (Html.BeginForm("EditProfile", "DoctorPanel", FormMethod.Post, new { id = "profileForm", enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white font-weight-bold">
+                    <i class="fas fa-user-edit mr-2"></i> Personal Information
+                </div>
+                <div class="card-body">
+
+                    @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                    <!-- Photo -->
+                    <div class="d-flex align-items-center mb-4">
+                        @if (!string.IsNullOrEmpty(Model.ImagePath))
+                        {
+                            <img src="@Url.Content("~/Upload/Image/" + Model.ImagePath)" alt="@Model.Name"
+                                 class="rounded-circle mr-4" style="width:90px;height:90px;object-fit:cover;" />
+                        }
+                        else
+                        {
+                            <div class="avatar huge mr-4"><i class="fas fa-user-md"></i></div>
+                        }
+
+                        <div class="flex-grow-1">
+                            <div class="custom-file">
+                                <input type="file" name="imageFile" id="imageFile" class="custom-file-input" accept=".jpg,.jpeg,.png" />
+                                <label class="custom-file-label" for="imageFile">Choose new photo</label>
+                            </div>
+                            <small class="form-text text-muted">JPG or PNG, max 2 MB - leave empty to keep current photo.</small>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <!-- Name -->
+                        <div class="col-md-6 form-group">
+                            @Html.LabelFor(m => m.Name, "Full Name", new { @class = "font-weight-bold mb-1" })
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                </div>
+                                @Html.EditorFor(m => m.Name, new { htmlAttributes = new { @class = "form-control" } })
+                            </div>
+                            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="col-md-6 form-group">
+                            @Html.LabelFor(m => m.Phone, new { @class = "font-weight-bold mb-1" })
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                </div>
+                                @Html.EditorFor(m => m.Phone, new { htmlAttributes = new { @class = "form-control", maxlength = 11 } })
+                            </div>
+                            @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger small" })
+                        </div>
+                    </div>
+
+                    <!-- Specialization (read only) -->
+                    <div class="form-group">
+                        <label class="font-weight-bold mb-1">Specialization</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-stethoscope"></i></span>
+                            </div>
+
+                            <input type="text" class="form-control" value="@Model.Specialization.Name" readonly />
+                        </div>
+                        <small class="form-text text-muted">Managed by the admin.</small>
+                    </div>
+
+                    <!-- Email (read only) -->
+                    <div class="form-group mb-0">
+                        <label class="font-weight-bold mb-1">Email (username)</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                            </div>
+                            <input type="text" class="form-control" value="@Model.AspNetUser.Email" readonly />
+                        </div>
+                        <small class="form-text text-muted">Used for sign-in &mdash; managed by the admin.</small>
+                    </div>
+
+                </div>
+
+                <div class="card-footer bg-white border-0 d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary mr-1">
+                        <i class="fas fa-save mr-1"></i> Save Changes
+                    </button>
+                    <a href="@Url.Action("Index", "DoctorPanel")" class="btn btn-info">
+                        <i class="fas fa-times-circle mr-1"></i> Cancel
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+    <!-- Right column -->
+    <div class="col-xl-4 mb-4">
+
+        <!-- Change Password -->
+        <div class="card shadow border-0 mb-4">
+            <div class="card-header bg-dark text-white font-weight-bold">
+                <i class="fas fa-lock mr-2"></i> Change Password
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm("ChangePassword", "DoctorPanel", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-group">
+                        <label class="font-weight-bold mb-1" for="currentPassword">Current Password</label>
+                        <input type="password" name="currentPassword" id="currentPassword" class="form-control" autocomplete="current-password" />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="font-weight-bold mb-1" for="newPassword">New Password</label>
+                        <input type="password" name="newPassword" id="newPassword" class="form-control"
+                               placeholder="6+ chars, upper, lower, digit, symbol" autocomplete="new-password" />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="font-weight-bold mb-1" for="confirmNewPassword">Confirm New Password</label>
+                        <input type="password" name="confirmNewPassword" id="confirmNewPassword" class="form-control"
+                               placeholder="Repeat the new password" autocomplete="new-password" />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-key mr-1"></i> Update Password
+                    </button>
+                }
+            </div>
+        </div>
+
+        <!-- Guidelines -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-dark text-white font-weight-bold">
+                <i class="fas fa-lightbulb mr-2"></i> Guidelines
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled small mb-0">
+                    <li class="mb-2"><i class="fas fa-check-circle text-success mr-1"></i> Name should be properly capitalized.</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success mr-1"></i> Phone must be 11 digits (mobile format).</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success mr-1"></i> Email and specialization are managed by the admin.</li>
+                    <li><i class="fas fa-check-circle text-success mr-1"></i> Password change signs you in again.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section scripts {
+    <script>
+        document.querySelectorAll('.custom-file-input').forEach(function (input) {
+            input.addEventListener('change', function () {
+                var fileName = this.files.length ? this.files[0].name : 'Choose new photo';
+                var label = this.parentElement.querySelector('.custom-file-label');
+                if (label) { label.textContent = fileName; }
+            });
+        });
+    </script>
+}

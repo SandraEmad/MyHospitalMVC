@@ -1,0 +1,340 @@
+﻿@{
+    string ctrl = ViewContext.RouteData.Values["controller"].ToString();
+    string act = ViewContext.RouteData.Values["action"].ToString();
+
+    Func<string, string, string> active = (c, a) =>
+        ctrl.Equals(c, StringComparison.OrdinalIgnoreCase)
+        && (a == null || act.Equals(a, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+
+    string userName = User.Identity.IsAuthenticated ? User.Identity.Name : "Admin";
+    string userInitial = string.IsNullOrEmpty(userName) ? "A" : userName.Substring(0, 1).ToUpper();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - MyHospital</title>
+
+    @* Bootstrap CSS لازم يجي قبل sb-admin-2 *@
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,300,400,600,700,800,900" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/startbootstrap-sb-admin-2@4.1.4/css/sb-admin-2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/toastr@2.1.4/build/toastr.min.css" rel="stylesheet" />
+
+    <style>
+        :root {
+            --brand: #4e73df;
+            --brand-dark: #224abe;
+            --bg: #f4f6fb;
+            --ink: #1e293b;
+        }
+
+        body, #content-wrapper {
+            background: var(--bg);
+        }
+
+        /* ================= Sidebar ================= */
+        .sidebar {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
+            /* بتفضل ثابتة وإنتي بتعملي scroll للصفحة */
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            align-self: flex-start;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+            .sidebar::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .sidebar::-webkit-scrollbar-thumb {
+                background: rgba(255, 255, 255, .15);
+                border-radius: 6px;
+            }
+
+            .sidebar .sidebar-brand {
+                height: 4.5rem;
+            }
+
+            .sidebar .sidebar-brand-icon i {
+                width: 40px;
+                height: 40px;
+                border-radius: 12px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                background: var(--brand);
+                color: #fff;
+                font-size: 1.05rem;
+                box-shadow: 0 8px 18px -6px rgba(78, 115, 223, .8);
+            }
+
+            .sidebar .sidebar-divider {
+                border-top: 1px solid rgba(255, 255, 255, .08);
+            }
+
+            .sidebar .sidebar-heading {
+                color: rgba(255, 255, 255, .4);
+                font-size: .68rem;
+                letter-spacing: .1em;
+                padding: 0 1.5rem;
+            }
+
+            .sidebar .nav-item .nav-link {
+                width: auto !important;
+                margin: .15rem .75rem;
+                padding: .8rem 1rem;
+                border-radius: 12px;
+                color: rgba(255, 255, 255, .7);
+                transition: background .15s ease, color .15s ease, transform .15s ease;
+            }
+
+                .sidebar .nav-item .nav-link i {
+                    color: inherit;
+                    opacity: .9;
+                }
+
+                .sidebar .nav-item .nav-link:hover {
+                    background: rgba(255, 255, 255, .08);
+                    color: #fff;
+                    transform: translateX(2px);
+                }
+
+            .sidebar .nav-item.active .nav-link {
+                background: var(--brand);
+                color: #fff;
+                box-shadow: 0 10px 20px -10px rgba(78, 115, 223, .9);
+            }
+
+            .sidebar .nav-item form {
+                margin: 0;
+            }
+
+            .sidebar #sidebarToggle {
+                background-color: rgba(255, 255, 255, .12);
+            }
+
+        /* ================= Topbar ================= */
+        .topbar {
+            height: 4.5rem;
+            box-shadow: 0 2px 14px rgba(15, 23, 42, .05) !important;
+        }
+
+        .page-title {
+            font-weight: 800;
+            color: var(--ink);
+            margin: 0;
+        }
+
+        .avatar-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+            box-shadow: 0 6px 14px -4px rgba(78, 115, 223, .7);
+        }
+
+        .topbar .dropdown-menu {
+            border: 0;
+            border-radius: 14px;
+            padding: .5rem;
+        }
+
+        .topbar .dropdown-item {
+            border-radius: 10px;
+            padding: .6rem .9rem;
+        }
+
+        /* ================= Content ================= */
+        .card {
+            border-radius: 16px;
+            border-color: rgba(15, 23, 42, .06);
+            box-shadow: 0 4px 20px rgba(15, 23, 42, .06) !important;
+        }
+
+        .card-header {
+            border-radius: 16px 16px 0 0 !important;
+            border-bottom: 0;
+        }
+
+        .btn {
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .form-control, .custom-select {
+            border-radius: 10px;
+        }
+
+        .table thead th {
+            border-top: 0;
+        }
+
+        .modal-content {
+            border: 0;
+            border-radius: 16px;
+        }
+
+        #content .container-fluid {
+            animation: pageIn .35s ease;
+        }
+
+        @@keyframes pageIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .sticky-footer {
+            box-shadow: none;
+            border-top: 1px solid rgba(15, 23, 42, .06);
+        }
+    </style>
+</head>
+<body id="page-top">
+    <div id="wrapper">
+
+        <!-- Sidebar -->
+        <ul class="navbar-nav sidebar sidebar-dark accordion" id="accordionSidebar">
+
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="@Url.Action("Index", "Dashboard", new { area = "" })">
+                <div class="sidebar-brand-icon">
+                    <i class="fas fa-hospital"></i>
+                </div>
+                <div class="sidebar-brand-text mx-3">MyHospital</div>
+            </a>
+
+            <hr class="sidebar-divider my-0">
+
+            <li class="nav-item @active("Dashboard", "Index")">
+                <a class="nav-link" href="@Url.Action("Index", "Dashboard")">
+                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <hr class="sidebar-divider">
+            <div class="sidebar-heading">Management</div>
+
+            <li class="nav-item @active("Doctors", null)">
+                <a class="nav-link" href="@Url.Action("Index", "Doctors")">
+                    <i class="fas fa-fw fa-user-md"></i>
+                    <span>Doctors</span>
+                </a>
+            </li>
+
+            <li class="nav-item @active("Dashboard", "AllPatient")">
+                <a class="nav-link" href="@Url.Action("AllPatient", "Dashboard")">
+                    <i class="fas fa-fw fa-procedures"></i>
+                    <span>Patients</span>
+                </a>
+            </li>
+
+            <li class="nav-item @active("Specializations", null)">
+                <a class="nav-link" href="@Url.Action("Index", "Specializations")">
+                    <i class="fas fa-fw fa-stethoscope"></i>
+                    <span>Specializations</span>
+                </a>
+            </li>
+
+            <li class="nav-item @active("Prescription", null)">
+                <a class="nav-link" href="@Url.Action("Index", "Prescription")">
+                    <i class="fas fa-fw fa-file-prescription"></i>
+                    <span>Prescriptions</span>
+                </a>
+            </li>
+
+            <hr class="sidebar-divider">
+            <div class="sidebar-heading">Account</div>
+
+            <li class="nav-item">
+                @using (Html.BeginForm("LogOff", "Account", FormMethod.Post, new { id = "sidebarLogoutForm" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <a class="nav-link" href="javascript:document.getElementById('sidebarLogoutForm').submit()">
+                        <i class="fas fa-fw fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                }
+            </li>
+
+            <hr class="sidebar-divider d-none d-md-block">
+
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
+            </div>
+        </ul>
+        <!-- End Sidebar -->
+
+        <div id="content-wrapper" class="d-flex flex-column">
+            <div id="content">
+
+                <!-- Topbar -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top">
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
+                    </button>
+
+                    <h5 class="page-title d-none d-sm-block">@ViewBag.Title</h5>
+
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown"
+                               role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="mr-2 d-none d-lg-inline text-gray-700 small font-weight-bold">@userName</span>
+                                <span class="avatar-circle">@userInitial</span>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                                <div class="dropdown-header">Administrator</div>
+                                @using (Html.BeginForm("LogOff", "Account", FormMethod.Post, new { id = "topLogoutForm" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <a class="dropdown-item" href="javascript:document.getElementById('topLogoutForm').submit()">
+                                        <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i> Logout
+                                    </a>
+                                }
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="container-fluid">
+                    @RenderBody()
+                </div>
+            </div>
+
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto">
+                        <span>&copy; @DateTime.Now.Year MyHospital</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/startbootstrap-sb-admin-2@4.1.4/js/sb-admin-2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastr@2.1.4/build/toastr.min.js"></script>
+
+    @* مفيش script للـ toggle هنا: sb-admin-2.min.js بيعمله لوحده *@
+    @RenderSection("scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,93 @@
+﻿@using PagedList
+@using PagedList.Mvc
+@model IPagedList<MyHospitalMVC.Models.Specialization>
+@{
+    ViewBag.Title = "Specializations";
+    string search = ViewBag.Search as string ?? "";
+    int pageSize = ViewBag.PageSize != null ? Convert.ToInt32(ViewBag.PageSize) : 10;
+}
+
+@Html.AntiForgeryToken()
+
+<!-- Page Header -->
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+    <div>
+        <h1 class="h3 mb-1 font-weight-bold text-primary">Specializations</h1>
+        <p class="text-muted mb-0">Manage hospital specializations and departments.</p>
+    </div>
+    <div>
+        <a href="@Url.Action("Create")" class="btn btn-primary">
+            <i class="fas fa-plus mr-1"></i> Add Specialization
+        </a>
+    </div>
+</div>
+
+<!-- TempData Alerts -->
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle mr-2"></i>@TempData["Success"]
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle mr-2"></i>@TempData["Error"]
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+}
+
+
+
+<!-- Table Card -->
+<div class="card shadow border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="thead-dark">
+                    <tr>
+                        <th style="width:80px">#</th>
+                        <th>Name</th>
+                        <th class="text-right" style="width:210px">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-4">No specializations found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="text-muted">@item.Id</td>
+                                <td class="font-weight-bold">@item.Name</td>
+                                <td class="text-right">
+                                    <a href="@Url.Action("Edit", new { id = item.Id })" class="btn btn-sm btn-outline-primary mr-1">
+                                        <i class="fas fa-edit mr-1"></i>Edit
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-danger js-delete"
+                                            data-id="@item.Id"
+                                            data-name="@item.Name"
+                                            data-url="@Url.Action("Delete")">
+                                        <i class="fas fa-trash-alt mr-1"></i>Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+    <div class="d-flex justify-content-center mt-3">
+        @Html.PagedListPager(Model, page => Url.Action("Index", new { page, search = search, pageSize = pageSize }))
+    </div>
+

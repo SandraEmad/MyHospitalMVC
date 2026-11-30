@@ -1,0 +1,109 @@
+﻿@model MyHospitalMVC.Models.Prescription
+@{
+    ViewBag.Title = "Prescription " + Model.Code;
+}
+
+<!-- Page Header -->
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-3 pb-2 border-bottom">
+    <div>
+        <h1 class="h4 mb-1 font-weight-bold text-primary">
+            Prescription <span class="badge badge-light border ml-1">@Model.Code</span>
+        </h1>
+        <p class="text-muted small mb-0"><i class="far fa-calendar mr-1"></i> Issued on @Model.Date.ToString("yyyy-MM-dd HH:mm")</p>
+    </div>
+    <div>
+        <a href="@Url.Action("Print", new { id = Model.Id })" target="_blank" class="btn btn-primary mr-1">
+            <i class="fas fa-print mr-1"></i> Print
+        </a>
+        <a href="@Url.Action("Index")" class="btn btn-dark">
+            <i class="fas fa-arrow-left mr-1"></i> Back to list
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Doctor Card -->
+    <div class="col-md-6 mb-4">
+        <div class="card border-0 shadow h-100">
+            <div class="card-header bg-dark text-white">
+                <i class="fas fa-user-md mr-2"></i> Doctor
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span class="text-muted"><i class="fas fa-id-badge mr-2"></i>Code</span>
+                        <span class="font-weight-bold">@Model.Doctor.Code</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span class="text-muted"><i class="fas fa-user mr-2"></i>Name</span>
+                        <span class="font-weight-bold">@Model.Doctor.DisplayName</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span class="text-muted"><i class="fas fa-stethoscope mr-2"></i>Specialization</span>
+                        <span>@Model.Doctor.Specialization.Name</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span class="text-muted"><i class="fas fa-phone mr-2"></i>Phone</span>
+                        <span>@Model.Doctor.Phone</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient Card -->
+    <div class="col-md-6 mb-4">
+        <div class="card border-0 shadow h-100">
+            <div class="card-header bg-success text-white">
+                <i class="fas fa-procedures mr-2"></i> Patient
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span class="text-muted"><i class="fas fa-id-badge mr-2"></i>Code</span>
+                        <span class="font-weight-bold">@Model.Patient.Code</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span class="text-muted"><i class="fas fa-user mr-2"></i>Name</span>
+                        <span class="font-weight-bold">@Model.Patient.Name</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span class="text-muted"><i class="fas fa-birthday-cake mr-2"></i>Age</span>
+                        <span>@Model.Patient.Age years</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span class="text-muted"><i class="fas fa-venus-mars mr-2"></i>Gender</span>
+                        <span>@Model.Patient.GenderValue</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span class="text-muted"><i class="fas fa-phone mr-2"></i>Phone</span>
+                        <span>@Model.Patient.Phone</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Prescription Card -->
+<div class="card border-0 shadow mb-4">
+    <div class="card-header bg-dark text-white">
+        <i class="fas fa-file-prescription mr-2"></i> Prescription
+    </div>
+    <div class="card-body">
+        <h6 class="text-uppercase text-muted small font-weight-bold mb-1">Diagnosis</h6>
+        <p style="white-space: pre-wrap;">@Model.Diagnosis</p>
+
+        <hr />
+
+        <h6 class="text-uppercase text-muted small font-weight-bold mb-1">Medicines</h6>
+        <p style="white-space: pre-wrap;">@Model.Medicines</p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Notes))
+        {
+            <hr />
+            <h6 class="text-uppercase text-muted small font-weight-bold mb-1">Notes</h6>
+            <p style="white-space: pre-wrap;">@Model.Notes</p>
+        }
+    </div>
+</div>

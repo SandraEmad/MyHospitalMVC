@@ -1,0 +1,80 @@
+﻿@model List<MyHospitalMVC.Models.Appointment>
+@using MyHospitalMVC.Models
+@{
+    var rx = ViewBag.Prescriptions as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+@if (!Model.Any())
+{
+    <tr>
+        <td colspan="7" class="text-center text-muted py-4">
+            <i class="far fa-calendar-times mr-1"></i> No active bookings on this day.
+        </td>
+    </tr>
+}
+else
+{
+    foreach (var a in Model)
+    {
+<tr>
+    <td><span class="pill-time">@a.AppointmentDate.ToString("HH:mm")</span></td>
+    <td class="text-muted">@a.Patient.Code</td>
+    <td class="font-weight-bold">@a.Patient.Name</td>
+    <td>@a.Patient.Age</td>
+    <td>@a.Patient.Phone</td>
+    <td>
+        @if (a.Status == AppointmentStatus.Completed)
+        {
+            <span class="badge badge-pill badge-success">Done</span>
+        }
+        else if (a.Status == AppointmentStatus.Cancelled)
+        {
+            <span class="badge badge-pill badge-danger">Cancelled</span>
+        }
+        else if (a.Status == AppointmentStatus.NoShow)
+        {
+            <span class="badge badge-pill badge-secondary">No-show</span>
+        }
+        else if (a.Patient.StatusValue == PatientStatus.WaitingForConsult)
+        {
+            <span class="badge badge-pill badge-info">In Consult</span>
+        }
+        else
+        {
+            <span class="badge badge-pill badge-primary">Booked</span>
+        }
+    </td>
+
+    <td class="text-right">
+        @if (a.Status == AppointmentStatus.Pending)
+        {
+            if (rx.ContainsKey(a.PatientId))
+            {
+                <a href="@Url.Action("Edit", "DoctorPanel", new { id = rx[a.PatientId] })"
+                   class="btn btn-sm btn-warning mr-1">
+                    <i class="fas fa-edit mr-1"></i>Edit
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-success js-complete"
+                        data-id="@a.Id" data-name="@a.Patient.Name">
+                    <i class="fas fa-flag-checkered mr-1"></i>Complete
+                </button>
+            }
+            else
+            {
+                <a href="@Url.Action("Create", "DoctorPanel", new { doctorId = a.DoctorId, patientId = a.PatientId })"
+                   class="btn btn-sm btn-primary">
+                    <i class="fas fa-file-prescription mr-1"></i>Write Prescription
+                </a>
+            }
+        }
+        else if (a.Status == AppointmentStatus.Completed && rx.ContainsKey(a.PatientId))
+        {
+            <a href="@Url.Action("Print", "DoctorPanel", new { id = rx[a.PatientId] })"
+               class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-eye mr-1"></i>View
+            </a>
+        }
+    </td>
+
+</tr>
+    }
+}

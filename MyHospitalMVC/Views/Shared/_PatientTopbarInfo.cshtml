@@ -1,0 +1,19 @@
+﻿@{
+    string name = ViewBag.PatientName as string ?? "";
+    string img = ViewBag.PatientImage as string ?? "";
+    string initial = name.Length > 0 ? name.Substring(0, 1).ToUpper() : "P";
+}
+<li class="nav-item d-flex align-items-center mr-3">
+    <div class="text-right mr-2">
+        <div class="text-gray-800 small font-weight-bold">@name</div>
+        <div class="text-gray-500" style="font-size:.72rem">Patient Portal</div>
+    </div>
+    @if (!string.IsNullOrEmpty(img))
+    {
+        <img src="@Url.Content("~/Upload/Image/" + img)" class="rounded-circle" style="width:40px;height:40px;object-fit:cover;" />
+    }
+    else
+    {
+        <div class="avatar">@initial</div>
+    }
+</li>

@@ -1,0 +1,85 @@
+﻿@model MyHospitalMVC.Models.DoctorSchedule
+@{
+    ViewBag.Title = "Add Slot";
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+}
+
+<!-- Page Header -->
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+    <div>
+        <h1 class="h3 mb-1 font-weight-bold text-primary">Add New Doctor Schedules </h1>
+        <p class="text-muted mb-0">Add a weekly slot for Dr. @Model.Doctor.Name &mdash; patients will be able to book it.</p>
+    </div>
+    <div>
+        <a href="@Url.Action("Index", "DoctorSchedules", new { doctorId = @Model.Doctor.Id })" class="btn btn-dark">
+            <i class="fas fa-arrow-left mr-1"></i> Back to Slots
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header bg-dark text-white"><i class="fas fa-calendar-plus mr-2"></i> Slot Details</div>
+            <div class="card-body">
+                @using (Html.BeginForm("Create", "DoctorSchedules", new { doctorId = @Model.Doctor.Id }, FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2 small" })
+
+                    <div class="form-group">
+                        <label class="mb-1 font-weight-bold">Day</label>
+                        @Html.EnumDropDownListFor(m => m.WeekDay, "Choose a day", new { @class = "custom-select" })
+                        @Html.ValidationMessageFor(m => m.WeekDay, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label class="mb-1 font-weight-bold">From</label>
+                            @Html.TextBoxFor(m => m.StartTime, "{0:hh\\:mm}", new { @class = "form-control", type = "time" })
+                            @Html.ValidationMessageFor(m => m.StartTime, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="mb-1 font-weight-bold">To</label>
+                            @Html.TextBoxFor(m => m.EndTime, "{0:hh\\:mm}", new { @class = "form-control", type = "time" })
+                            @Html.ValidationMessageFor(m => m.EndTime, "", new { @class = "text-danger small" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="mb-1 font-weight-bold">Capacity (patients per slot)</label>
+                        @Html.TextBoxFor(m => m.MaxPatients, new { @class = "form-control", type = "number", min = "1" })
+                        @Html.ValidationMessageFor(m => m.MaxPatients, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="custom-control custom-switch mb-1">
+                        @Html.CheckBoxFor(m => m.IsActive, new { @class = "custom-control-input" })
+                        <label class="custom-control-label" for="IsActive">Active (patients can book this slot)</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary mt-2"><i class="fas fa-save mr-1"></i> Add Slot</button>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 mb-4">
+        <div class="card border-0 shadow-sm mb-4" style="border-radius:.6rem">
+            <div class="card-header bg-dark text-white"><i class="fas fa-lightbulb mr-2"></i> Guidelines</div>
+            <div class="card-body">
+                <ul class="list-unstyled small mb-0">
+                    <li class="mb-2"><i class="fas fa-check-circle text-success mr-1"></i> The same day + time can't be added twice.</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success mr-1"></i> End time must be after start time.</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success mr-1"></i> Capacity = how many patients can book this slot.</li>
+                    <li><i class="fas fa-check-circle text-success mr-1"></i> Disabled slots stay saved but hidden from booking.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm" style="border-radius:.6rem">
+            <div class="card-body d-flex justify-content-end">
+                <button type="submit" form="slotForm" class="btn btn-primary mr-1"><i class="fas fa-save mr-1"></i> Add Slot</button>
+                <a href="@Url.Action("Index", "DoctorSchedules", new { doctorId = @Model.Doctor.Id })" class="btn btn-info"><i class="fas fa-times-circle mr-1"></i> Cancel</a>
+            </div>
+        </div>
+    </div>
+</div>

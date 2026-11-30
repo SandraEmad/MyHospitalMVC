@@ -1,0 +1,90 @@
+﻿@model MyHospitalMVC.Models.Patient
+@{
+    ViewBag.Title = "My Profile";
+    int status = (int)Model.StatusValue;
+}
+
+<!-- Page Header -->
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+    <div>
+        <h1 class="h3 mb-1 font-weight-bold text-primary">My Profile</h1>
+        <p class="text-muted mb-0">Your information and visit status.</p>
+    </div>
+    <div>
+        <a href="@Url.Action("Book", new { patientId = Model.Id })" class="btn btn-primary">
+            <i class="fas fa-stethoscope mr-1"></i> Book exam
+        </a>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle mr-2"></i>@TempData["Success"]
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle mr-2"></i>@TempData["Error"]
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+}
+
+<div class="row">
+    <div class="col-lg-7 mb-4">
+        <div class="card shadow border-0">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-user mr-2"></i>Personal Information</span>
+                <a href="@Url.Action("Edit", new { id = Model.Id })" class="btn btn-sm btn-light">
+                    <i class="fas fa-edit mr-1"></i>Edit
+                </a>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Code</dt>
+                    <dd class="col-sm-8 text-muted">@Model.Code</dd>
+
+                    <dt class="col-sm-4">Name</dt>
+                    <dd class="col-sm-8 font-weight-bold">@Model.Name</dd>
+
+                    <dt class="col-sm-4">Age</dt>
+                    <dd class="col-sm-8">@Model.Age</dd>
+
+                    <dt class="col-sm-4">Gender</dt>
+                    <dd class="col-sm-8">@Model.GenderValue</dd>
+
+                    <dt class="col-sm-4">Phone</dt>
+                    <dd class="col-sm-8">@Model.Phone</dd>
+
+                    <dt class="col-sm-4">Specialization</dt>
+                    <dd class="col-sm-8">@Model.Specialization.Name</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5 mb-4">
+        <div class="card shadow border-0">
+            <div class="card-header bg-dark text-white">
+                <i class="fas fa-heartbeat mr-2"></i>Current Status
+            </div>
+            <div class="card-body text-center py-4">
+                @if (status == 1)
+                {
+                    <span class="badge badge-pill badge-warning text-dark p-2">@Model.StatusValue</span>
+                }
+                else if (status == 2)
+                {
+                    <span class="badge badge-pill badge-info p-2">@Model.StatusValue</span>
+                }
+                else
+                {
+                    <span class="badge badge-pill badge-success p-2">@Model.StatusValue</span>
+                }
+                <p class="text-muted small mt-3 mb-0">Press <b>Book exam</b> to reserve your next visit.</p>
+            </div>
+        </div>
+    </div>
+</div>
