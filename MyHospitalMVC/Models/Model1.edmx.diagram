@@ -23,7 +23,7 @@
         <AssociationConnector Association="MyHospitalDbModel.FK_Doctors_AspNetUsers" />
         <AssociationConnector Association="MyHospitalDbModel.FK_Patients_AspNetUsers" />
         <AssociationConnector Association="MyHospitalDbModel.AspNetUserRoles" />
-        <EntityTypeShape EntityType="MyHospitalDbModel.Appointment" Width="1.5" PointX="6.375" PointY="2" />
+        <EntityTypeShape EntityType="MyHospitalDbModel.Appointment" Width="1.5" PointX="6.25" PointY="1.125" />
         <EntityTypeShape EntityType="MyHospitalDbModel.DoctorSchedule" Width="1.5" PointX="0.75" PointY="0.5" />
         <AssociationConnector Association="MyHospitalDbModel.FK_Appointments_Doctors" />
         <AssociationConnector Association="MyHospitalDbModel.FK_Appointments_Patients" />

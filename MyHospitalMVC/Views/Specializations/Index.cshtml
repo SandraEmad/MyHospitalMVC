@@ -87,7 +87,43 @@
 </div>
 
 
-    <div class="d-flex justify-content-center mt-3">
-        @Html.PagedListPager(Model, page => Url.Action("Index", new { page, search = search, pageSize = pageSize }))
-    </div>
+<div class="d-flex justify-content-center mt-3">
+    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, search = search, pageSize = pageSize }))
+</div>
 
+@section scripts {
+    <script>
+        document.querySelectorAll('.js-delete').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var id = this.dataset.id;
+                var name = this.dataset.name;
+                var url = this.dataset.url;
+                var row = this.closest('tr');
+
+                Swal.fire({
+                    title: 'Delete ' + name + '?',
+                    text: 'This specialization will be removed.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'Yes, delete'
+                }).then(function (result) {
+                    if (!result.isConfirmed) return;
+
+                    var token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+                    var body = new URLSearchParams();
+                    body.append('id', id);
+                    body.append('__RequestVerificationToken', token);
+
+                    fetch(url, { method: 'POST', body: body })
+                        .then(function (r) { return r.json(); })
+                        .then(function (data) {
+                            if (data.success) { row.remove(); toastr.success(data.message); }
+                            else { toastr.error(data.message); }
+                        })
+                        .catch(function () { toastr.error('Something went wrong.'); });
+                });
+            });
+        });
+    </script>
+}

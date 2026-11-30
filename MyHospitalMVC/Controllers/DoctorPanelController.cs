@@ -86,7 +86,7 @@ namespace MyHospitalMVC.Controllers
                 (nameParts.Length > 1 ? nameParts[1].Substring(0, 1) : "")
             ).ToUpper();
 
-            ViewBag.Prescriptions = GetPrescriptionMap(doctor.Id, today);
+            ViewBag.Prescriptions = GetPrescriptionMap(doctor.Id, todayAppointments);
             return View(DoctorPanel);
         }
         [HttpGet]
@@ -109,7 +109,7 @@ namespace MyHospitalMVC.Controllers
                          .OrderBy(a => a.AppointmentDate)
                          .ThenBy(a => a.QueueNumber)
                          .ToList();
-            ViewBag.Prescriptions = GetPrescriptionMap(doctor.Id, day);
+            ViewBag.Prescriptions = GetPrescriptionMap(doctor.Id, list);
             return PartialView("_AppointmentRows", list);
         }
 
@@ -365,14 +365,7 @@ namespace MyHospitalMVC.Controllers
 
             return PartialView("~/Views/Shared/_DoctorTopbarInfo.cshtml");
         }
-        private Dictionary<int, int> GetPrescriptionMap(int doctorId, DateTime day)
-        {
-            return db.Prescriptions
-                     .Where(p => p.DoctorId == doctorId && DbFunctions.TruncateTime(p.Date) == day)
-                     .ToList()
-                     .GroupBy(p => p.PatientId)
-                     .ToDictionary(g => g.Key, g => g.OrderByDescending(p => p.Date).First().Id);
-        }
+      
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Complete(int id)
@@ -395,11 +388,11 @@ namespace MyHospitalMVC.Controllers
             var nextDay = apptDay.AddDays(1);
 
             var rx = db.Prescriptions
-                       .Where(p => p.DoctorId == doctor.Id
-                                && p.PatientId == appointment.PatientId
-                                && p.Date >= apptDay && p.Date < nextDay)
-                       .OrderByDescending(p => p.Date)
-                       .FirstOrDefault();
+           .Where(p => p.DoctorId == doctor.Id
+                    && p.PatientId == appointment.PatientId
+                    && p.Date >= appointment.CreatedAt)
+           .OrderByDescending(p => p.Date)
+           .FirstOrDefault();
 
             if (rx == null)
                 return Json(new { success = false, message = "Write a prescription first." });
@@ -408,6 +401,24 @@ namespace MyHospitalMVC.Controllers
             db.SaveChanges();
 
             return Json(new { success = true, message = "Appointment completed.", prescriptionId = rx.Id });
+        }
+        private Dictionary<int, int> GetPrescriptionMap(int doctorId, List<Appointment> appts)
+        {
+            var patientIds = appts.Select(a => a.PatientId).Distinct().ToList();
+
+            var all = db.Prescriptions
+                        .Where(p => p.DoctorId == doctorId && patientIds.Contains(p.PatientId))
+                        .ToList();
+
+            var map = new Dictionary<int, int>();
+            foreach (var a in appts)
+            {
+                var rx = all.Where(p => p.PatientId == a.PatientId && p.Date >= a.CreatedAt)
+                            .OrderByDescending(p => p.Date)
+                            .FirstOrDefault();
+                if (rx != null) map[a.PatientId] = rx.Id;
+            }
+            return map;
         }
     }
 }
